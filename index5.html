@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Nope Tran</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d3436 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .profile-card {
+            background: #ffffff;
+            color: #333;
+            width: 360px;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .avatar {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #00d2ff;
+            margin-bottom: 15px;
+            background-color: #eee;
+        }
+
+        h2 {
+            margin: 10px 0 5px;
+            color: #2d3436;
+            font-size: 1.6em;
+        }
+
+        .job-title {
+            color: #00d2ff;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .info-section {
+            text-align: left;
+            background: #f1f2f6;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item strong {
+            color: #555;
+            width: 70px;
+            display: inline-block;
+        }
+
+        .hobby-box {
+            background: #e3f2fd;
+            color: #007bff;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            border: 1px dashed #007bff;
+        }
+
+        .footer-btn {
+            display: block;
+            margin-top: 25px;
+            padding: 12px;
+            background: linear-gradient(to right, #00d2ff, #3a7bd5);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .footer-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <!-- Ảnh đại diện -->
+        <img src="NopeTran.jpg"
+             alt="Nope Tran"
+             class="avatar"
+             loading="lazy"
+             onerror="this.src='https://via.placeholder.com/150'">
+
+        <h2>Nope Tran</h2>
+        <div class="job-title">Developer / Coder</div>
+
+        <div class="info-section">
+            <div class="info-item"><strong>Email:</strong> nopetran49@gmail.com</div>
+            <div class="info-item"><strong>SĐT:</strong> 0565885606</div>
+            <div class="info-item"><strong>Địa chỉ:</strong> Đồng Tháp, Việt Nam</div>
+        </div>
+
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 5px;">Sở thích cá nhân:</p>
+        <div class="hobby-box">
+            💻 Viết Code
+        </div>
+
+        <a href="mailto:nopetran49@gmail.com" class="footer-btn">Liên hệ với tôi</a>
+    </div>
+
+</body>
+</html>
