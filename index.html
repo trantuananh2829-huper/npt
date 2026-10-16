@@ -1,133 +1,359 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Nope Tran</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #1e1e2f 0%, #2d3436 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            color: #ffffff;
-        }
-
-        .profile-card {
-            background: #ffffff;
-            color: #333;
-            width: 360px;
-            padding: 30px;
-            border-radius: 25px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            text-align: center;
-        }
-
-        .avatar {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 5px solid #00d2ff;
-            margin-bottom: 15px;
-            background-color: #eee;
-        }
-
-        h2 {
-            margin: 10px 0 5px;
-            color: #2d3436;
-            font-size: 1.6em;
-        }
-
-        .job-title {
-            color: #00d2ff;
-            font-weight: bold;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            font-size: 0.85em;
-            letter-spacing: 1px;
-        }
-
-        .info-section {
-            text-align: left;
-            background: #f1f2f6;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-        }
-
-        .info-item {
-            margin-bottom: 10px;
-            font-size: 0.95em;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 5px;
-        }
-
-        .info-item:last-child {
-            border-bottom: none;
-        }
-
-        .info-item strong {
-            color: #555;
-            width: 70px;
-            display: inline-block;
-        }
-
-        .hobby-box {
-            background: #e3f2fd;
-            color: #007bff;
-            padding: 10px;
-            border-radius: 10px;
-            font-weight: bold;
-            border: 1px dashed #007bff;
-        }
-
-        .footer-btn {
-            display: block;
-            margin-top: 25px;
-            padding: 12px;
-            background: linear-gradient(to right, #00d2ff, #3a7bd5);
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            transition: transform 0.2s;
-        }
-
-        .footer-btn:hover {
-            transform: scale(1.05);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Platformer - Attack Combo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #111; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .ui { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+        font-family: system-ui, sans-serif; color: #fff; font-size: 14px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.8); pointer-events: none; }
+  .overlay { position: absolute; inset: 0; display: none; flex-direction: column;
+             align-items: center; justify-content: center; background: rgba(0,0,0,0.7);
+             font-family: system-ui, sans-serif; color: #fff; text-align: center;
+             z-index: 10; }
+  .overlay.show { display: flex; }
+  .overlay h1 { font-size: 48px; margin-bottom: 8px; letter-spacing: 2px; }
+  .overlay p { font-size: 18px; margin-bottom: 16px; opacity: 0.9; }
+  .overlay button { padding: 10px 24px; font-size: 16px; background: #00d2ff;
+                    border: none; border-radius: 6px; color: #111; font-weight: bold;
+                    cursor: pointer; }
+  .overlay button:hover { background: #3ae2ff; }
+  .controls { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+              font-family: system-ui, sans-serif; color: rgba(255,255,255,0.6);
+              font-size: 12px; pointer-events: none; }
+</style>
 </head>
 <body>
+<canvas id="game" width="800" height="450"></canvas>
+<div class="ui">HP: <span id="playerHp">3</span> &nbsp;|&nbsp; Enemy: <span id="enemyHp">3</span></div>
+<div class="controls">Move: Arrows / WASD &nbsp;•&nbsp; Jump: Space / Up / W &nbsp;•&nbsp; Attack: Z / J</div>
+<div id="overlay" class="overlay">
+  <h1 id="overlayTitle">GAME OVER</h1>
+  <p id="overlayMsg">The enemy got you.</p>
+  <button id="restartBtn">Restart</button>
+</div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const playerHpEl = document.getElementById('playerHp');
+const enemyHpEl = document.getElementById('enemyHp');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlayMsg = document.getElementById('overlayMsg');
+const restartBtn = document.getElementById('restartBtn');
 
-    <div class="profile-card">
-        <!-- Ảnh đại diện -->
-        <img src="NopeTran.jpg"
-             alt="Nope Tran"
-             class="avatar"
-             loading="lazy"
-             onerror="this.src='https://via.placeholder.com/150'">
+const W = canvas.width, H = canvas.height;
+const GRAVITY = 0.5;
+const FRICTION = 0.86;
+const AIR_FRICTION = 0.96;
+const MOVE_ACCEL = 0.5;
+const MAX_SPEED = 4;
+const JUMP = -10;
+const COMBO_WINDOW = 400;
+const HITBOX_DURATION = 150;
 
-        <h2>Nope Tran</h2>
-        <div class="job-title">Developer / Coder</div>
+const input = {};
+window.addEventListener('keydown', e => { input[e.code] = true; });
+window.addEventListener('keyup', e => { input[e.code] = false; });
+restartBtn.addEventListener('click', init);
 
-        <div class="info-section">
-            <div class="info-item"><strong>Email:</strong> nopetran49@gmail.com</div>
-            <div class="info-item"><strong>SĐT:</strong> 0565885606</div>
-            <div class="info-item"><strong>Địa chỉ:</strong> Đồng Tháp, Việt Nam</div>
-        </div>
+function rect(x, y, w, h) { return { x, y, w, h }; }
+function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-        <p style="font-size: 0.9em; color: #666; margin-bottom: 5px;">Sở thích cá nhân:</p>
-        <div class="hobby-box">
-            💻 Viết Code
-        </div>
+class Entity {
+  constructor(x, y, w, h, color) {
+    this.x = x; this.y = y; this.w = w; this.h = h;
+    this.vx = 0; this.vy = 0;
+    this.color = color;
+    this.grounded = false;
+  }
+  get rect() { return rect(this.x, this.y, this.w, this.h); }
+  collidePlatforms(platforms) {
+    this.grounded = false;
+    for (const p of platforms) {
+      const pr = p.rect;
+      if (!overlap(rect(this.x + this.vx, this.y, this.w, this.h), pr)) continue;
+      if (this.vx > 0) this.x = p.x - this.w;
+      else if (this.vx < 0) this.x = p.x + p.w;
+      this.vx = 0;
+    }
+    for (const p of platforms) {
+      const pr = p.rect;
+      if (!overlap(rect(this.x, this.y + this.vy, this.w, this.h), pr)) continue;
+      if (this.vy > 0) {
+        this.y = p.y - this.h;
+        this.grounded = true;
+      } else if (this.vy < 0) {
+        this.y = p.y + p.h;
+      }
+      this.vy = 0;
+    }
+  }
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+  }
+}
 
-        <a href="mailto:nopetran49@gmail.com" class="footer-btn">Liên hệ với tôi</a>
-    </div>
+class Player extends Entity {
+  constructor(x, y) {
+    super(x, y, 30, 44, '#00d2ff');
+    this.hp = 3;
+    this.maxHp = 3;
+    this.dir = 1;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.attacking = false;
+    this.attackTimer = 0;
+    this.flashTimer = 0;
+    this.invuln = 0;
+    this.hitboxes = [];
+  }
+  update(platforms, enemy, dt) {
+    if (this.hp <= 0) return;
+    const movingLeft = input['ArrowLeft'] || input['KeyA'];
+    const movingRight = input['ArrowRight'] || input['KeyD'];
+    const jump = input['Space'] || input['ArrowUp'] || input['KeyW'];
+    const attack = input['KeyZ'] || input['KeyJ'];
 
+    if (movingLeft) { this.vx -= MOVE_ACCEL; this.dir = -1; }
+    if (movingRight) { this.vx += MOVE_ACCEL; this.dir = 1; }
+    if (jump && this.grounded) { this.vy = JUMP; this.grounded = false; }
+
+    this.vx *= this.grounded ? FRICTION : AIR_FRICTION;
+    if (Math.abs(this.vx) < 0.05) this.vx = 0;
+    this.vy += GRAVITY;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.collidePlatforms(platforms);
+
+    if (this.x < 0) this.x = 0;
+    if (this.x + this.w > W) this.x = W - this.w;
+
+    if (attack && !this.attacking) {
+      this.startAttack();
+    }
+
+    if (this.attacking) {
+      this.attackTimer -= dt;
+      if (this.attackTimer <= 0) {
+        this.attacking = false;
+        this.hitboxes = [];
+      }
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.combo = 0;
+        this.comboTimer = 0;
+      }
+    } else {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.combo = 0;
+        this.comboTimer = 0;
+      }
+    }
+
+    if (this.invuln > 0) this.invuln -= dt;
+    if (this.flashTimer > 0) this.flashTimer -= dt;
+
+    if (this.invuln <= 0 && overlap(this.rect, enemy.rect)) {
+      this.takeDamage();
+      const knock = this.dir * -3;
+      this.vx = knock;
+      this.vy = -4;
+    }
+
+    for (const hb of this.hitboxes) {
+      if (overlap(hb, enemy.rect)) enemy.takeDamage(1, this.dir);
+    }
+  }
+  startAttack() {
+    this.attacking = true;
+    this.attackTimer = HITBOX_DURATION;
+    if (this.combo > 0 && this.comboTimer > 0) {
+      this.combo = Math.min(this.combo + 1, 3);
+    } else {
+      this.combo = 1;
+    }
+    this.comboTimer = COMBO_WINDOW;
+    const reach = 34 + this.combo * 8;
+    const hbW = 22 + this.combo * 6;
+    const hbH = 30 + this.combo * 4;
+    const hbX = this.dir > 0 ? this.x + this.w : this.x - hbW;
+    const hbY = this.y + (this.h - hbH) / 2;
+    this.hitboxes = [rect(hbX, hbY, hbW, hbH)];
+  }
+  takeDamage() {
+    this.hp--;
+    this.flashTimer = 180;
+    this.invuln = 900;
+    playerHpEl.textContent = this.hp;
+    if (this.hp <= 0) endGame(false);
+  }
+  draw() {
+    if (this.flashTimer > 0 && Math.floor(Date.now() / 40) % 2) {
+      ctx.fillStyle = '#fff';
+    } else {
+      ctx.fillStyle = this.color;
+    }
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(this.x + 6, this.y + 8, 8, 8);
+    ctx.fillRect(this.x + 16, this.y + 8, 8, 8);
+    if (this.attacking) {
+      ctx.strokeStyle = '#ff0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(this.hitboxes[0].x, this.hitboxes[0].y, this.hitboxes[0].w, this.hitboxes[0].h);
+    }
+    drawHealthBar(this.x, this.y - 10, this.w, this.hp, this.maxHp, '#00d2ff');
+  }
+}
+
+class Enemy extends Entity {
+  constructor(x, y) {
+    super(x, y, 34, 44, '#ff4444');
+    this.startX = x;
+    this.patrolRange = 140;
+    this.hp = 3;
+    this.maxHp = 3;
+    this.dir = 1;
+    this.flashTimer = 0;
+    this.hurtTimer = 0;
+    this.contactCooldown = 0;
+    this.invuln = 0;
+  }
+  update(platforms, player, dt) {
+    if (this.hp <= 0) return;
+    const dist = Math.abs(player.x - this.x);
+    const chaseRange = 220;
+
+    if (this.hurtTimer > 0) {
+      this.hurtTimer -= dt;
+      this.vx *= 0.9;
+    } else if (dist < chaseRange) {
+      const targetDir = player.x > this.x ? 1 : -1;
+      this.dir = targetDir;
+      this.vx += targetDir * 0.25;
+    } else {
+      if (this.x < this.startX - this.patrolRange) this.dir = 1;
+      if (this.x > this.startX + this.patrolRange) this.dir = -1;
+      this.vx += this.dir * 0.15;
+    }
+
+    this.vx *= AIR_FRICTION;
+    if (Math.abs(this.vx) < 0.05) this.vx = 0;
+    this.vy += GRAVITY;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.collidePlatforms(platforms);
+
+    if (this.contactCooldown > 0) this.contactCooldown -= dt;
+    if (this.flashTimer > 0) this.flashTimer -= dt;
+    if (this.invuln > 0) this.invuln -= dt;
+
+    if (this.x < 0) this.x = 0;
+    if (this.x + this.w > W) this.x = W - this.w;
+  }
+  takeDamage(amount, dir) {
+    if (this.invuln > 0) return;
+    this.hp -= amount;
+    this.flashTimer = 150;
+    this.hurtTimer = 300;
+    this.invuln = 400;
+    this.vx = dir * -5;
+    this.vy = -6;
+    enemyHpEl.textContent = Math.max(0, this.hp);
+    if (this.hp <= 0) endGame(true);
+  }
+  draw() {
+    if (this.flashTimer > 0 && Math.floor(Date.now() / 40) % 2) {
+      ctx.fillStyle = '#fff';
+    } else {
+      ctx.fillStyle = this.color;
+    }
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+    ctx.fillStyle = '#222';
+    ctx.fillRect(this.x + 8, this.y + 10, 8, 8);
+    ctx.fillRect(this.x + 18, this.y + 10, 8, 8);
+    drawHealthBar(this.x, this.y - 10, this.w, this.hp, this.maxHp, '#ff4444');
+  }
+}
+
+function drawHealthBar(x, y, w, hp, maxHp, color) {
+  ctx.fillStyle = '#333';
+  ctx.fillRect(x, y, w, 5);
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, Math.max(0, (hp / maxHp) * w), 5);
+}
+
+let platforms = [];
+let player, enemy;
+let lastTime = 0;
+let running = true;
+let animId;
+
+function init() {
+  platforms = [
+    rect(0, 380, 800, 70),
+    rect(200, 280, 160, 20),
+    rect(420, 220, 180, 20),
+    rect(620, 320, 120, 20),
+    rect(20, 180, 140, 20),
+    rect(300, 140, 160, 20),
+  ];
+  player = new Player(100, 300);
+  enemy = new Enemy(600, 300);
+  player.hp = 3; enemy.hp = 3;
+  playerHpEl.textContent = player.hp;
+  enemyHpEl.textContent = enemy.hp;
+  overlay.classList.remove('show');
+  running = true;
+  lastTime = performance.now();
+  if (animId) cancelAnimationFrame(animId);
+  loop();
+}
+
+function endGame(win) {
+  running = false;
+  overlay.classList.add('show');
+  if (win) {
+    overlayTitle.textContent = 'YOU WIN';
+    overlayTitle.style.color = '#0f0';
+    overlayMsg.textContent = 'Enemy defeated!';
+  } else {
+    overlayTitle.textContent = 'GAME OVER';
+    overlayTitle.style.color = '#f44';
+    overlayMsg.textContent = 'The enemy got you.';
+  }
+}
+
+function loop() {
+  if (!running) return;
+  const now = performance.now();
+  const dt = Math.min(now - lastTime, 50);
+  lastTime = now;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#2d3436';
+  ctx.fillRect(0, 380, 800, 70);
+  ctx.fillStyle = '#444';
+  for (const p of platforms) ctx.fillRect(p.x, p.y, p.w, p.h);
+
+  player.update(platforms, enemy, dt);
+  enemy.update(platforms, player, dt);
+  player.draw();
+  enemy.draw();
+
+  animId = requestAnimationFrame(loop);
+}
+
+init();
+</script>
 </body>
 </html>
